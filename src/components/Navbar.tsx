@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { label: "Menu", href: "/menu" },
   { label: "Reserve Table", href: "#reserve" },
   { label: "Rooms", href: "#stay" },
+  { label: "Gallery", href: "/gallery" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -33,12 +34,13 @@ export function Navbar() {
           <Image
             src="/svs-logo.png"
             alt="Sri Venkata Sai Food Plaza"
-            width={1024}
+            width={930}
             height={594}
             priority
+            unoptimized
             className="h-13 w-auto object-contain sm:h-[clamp(4.5rem,9vh,5.75rem)]"
           />
-          <span className="absolute bottom-[5%] left-[39%] whitespace-nowrap font-sans text-[7.5px] font-extrabold uppercase tracking-[0.08em] leading-none text-white sm:text-[11px]">
+          <span className="absolute bottom-[5%] left-[35%] whitespace-nowrap font-sans text-[7.5px] font-extrabold uppercase tracking-[0.08em] leading-none text-white sm:text-[11px]">
             Sri Venkata Sai
           </span>
         </Link>

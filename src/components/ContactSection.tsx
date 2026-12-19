@@ -205,8 +205,9 @@ export function ContactSection() {
             <Image
               src="/svs-logo.png"
               alt="Sri Venkata Sai Food Plaza"
-              width={1024}
+              width={930}
               height={594}
+              unoptimized
               className="h-10 w-auto object-contain"
             />
             <div className="leading-tight">

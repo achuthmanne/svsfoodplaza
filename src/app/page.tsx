@@ -6,6 +6,7 @@ import { RoomsSection } from "@/components/RoomsSection";
 import { BanquetSection } from "@/components/BanquetSection";
 import { CateringSection } from "@/components/CateringSection";
 import { EvChargingSection } from "@/components/EvChargingSection";
+import { TeamHygieneSection } from "@/components/TeamHygieneSection";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { ContactSection } from "@/components/ContactSection";
 
@@ -32,6 +33,7 @@ export default function Home() {
         <BanquetSection />
         <CateringSection />
         <EvChargingSection />
+        <TeamHygieneSection />
         <ReviewsSection />
         <ContactSection />
       </main>
