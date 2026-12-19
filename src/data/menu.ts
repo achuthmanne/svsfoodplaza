@@ -703,12 +703,12 @@ export const MENU_ITEMS_BY_CATEGORY: Partial<Record<MenuCategory, MenuItem[]>> =
 };
 
 export function formatINR(amount: number): string {
-  return `₹${amount.toLocaleString("en-IN")}`;
+  return `₹ ${amount.toLocaleString("en-IN")}`;
 }
 
 export function formatINRWithPaise(amount: number): string {
   const hasDecimals = Math.abs(amount % 1) > 0.001;
-  return `₹${amount.toLocaleString("en-IN", {
+  return `₹ ${amount.toLocaleString("en-IN", {
     minimumFractionDigits: hasDecimals ? 2 : 0,
     maximumFractionDigits: 2,
   })}`;

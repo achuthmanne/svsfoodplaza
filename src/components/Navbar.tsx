@@ -7,13 +7,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, ArrowUpRight, Menu, X } from "lucide-react";
 
 const MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=SM+Pet+X+Road+Sher+Mohammad+Peta+Bypass+Near+Autonagar+NH-65+Jaggayyapeta+NTR+District+Andhra+Pradesh+521178";
+  "https://www.google.com/maps/dir/?api=1&destination=16.9139397%2C80.1100872&destination_place_id=ChIJnx_R4s2pNToR7cGcct6IBc0";
 
 const NAV_LINKS = [
   { label: "Home", href: "#top" },
-  { label: "Menu", href: "#order" },
+  { label: "Menu", href: "/menu" },
   { label: "Reserve Table", href: "#reserve" },
-  { label: "About Us", href: "#about" },
+  { label: "Rooms", href: "#stay" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -113,7 +113,7 @@ export function Navbar() {
           {/* Right CTA: Savorelle-style Pill Button in SVS Crimson Pink-Red */}
           <Link
             href="#order"
-            className="group inline-flex items-center gap-3 rounded-full bg-brand-red py-1.5 pr-1.5 pl-5 text-xs font-semibold tracking-wide text-white shadow-sm transition-all duration-200 hover:bg-brand-red-deep sm:text-sm"
+            className="group inline-flex items-center gap-3 rounded-full bg-brand-red py-1.5 pr-1.5 pl-5 text-xs font-semibold tracking-wide text-white transition-all duration-200 hover:bg-brand-red-deep sm:text-sm"
           >
             <span>Order Now</span>
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-white transition-transform duration-200 group-hover:scale-105 group-hover:rotate-12 sm:h-8 sm:w-8">
@@ -130,7 +130,7 @@ export function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
-              className="mt-2 flex flex-col divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-surface/95 px-5 py-2 shadow-xl backdrop-blur-md md:hidden"
+              className="mt-2 flex flex-col divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-surface/95 px-5 py-2 backdrop-blur-md md:hidden"
               aria-label="Mobile Navigation"
             >
               {NAV_LINKS.map((item) => (

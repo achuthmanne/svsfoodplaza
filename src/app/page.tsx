@@ -1,7 +1,13 @@
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
-import { MenuSection } from "@/components/MenuSection";
+import { OrderExperience } from "@/components/OrderExperience";
 import { ReserveTableSection } from "@/components/ReserveTableSection";
+import { RoomsSection } from "@/components/RoomsSection";
+import { BanquetSection } from "@/components/BanquetSection";
+import { CateringSection } from "@/components/CateringSection";
+import { EvChargingSection } from "@/components/EvChargingSection";
+import { ReviewsSection } from "@/components/ReviewsSection";
+import { ContactSection } from "@/components/ContactSection";
 
 export default function Home() {
   return (
@@ -20,8 +26,14 @@ export default function Home() {
 
       {/* Main Sections */}
       <main>
-        <MenuSection />
+        <OrderExperience />
         <ReserveTableSection />
+        <RoomsSection />
+        <BanquetSection />
+        <CateringSection />
+        <EvChargingSection />
+        <ReviewsSection />
+        <ContactSection />
       </main>
     </div>
   );

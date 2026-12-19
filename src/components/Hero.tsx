@@ -231,7 +231,7 @@ export function Hero() {
           <div className="flex flex-wrap items-center gap-3 pt-1 sm:gap-4">
             <Link
               href={activeSlide.ctaHref}
-              className="group inline-flex items-center gap-2.5 rounded-full bg-brand-red py-1.5 pr-1.5 pl-5 text-xs font-semibold tracking-wide text-white shadow-sm transition-colors duration-300 hover:bg-brand-red-deep sm:gap-3.5 sm:py-2 sm:pr-2 sm:pl-6 sm:text-sm"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-brand-red py-1.5 pr-1.5 pl-5 text-xs font-semibold tracking-wide text-white transition-colors duration-300 hover:bg-brand-red-deep sm:gap-3.5 sm:py-2 sm:pr-2 sm:pl-6 sm:text-sm"
             >
               <span className="grid min-w-[92px] text-left sm:min-w-[106px]">
                 <AnimatePresence initial={false}>
@@ -253,7 +253,7 @@ export function Hero() {
             </Link>
 
             <Link
-              href="#order"
+              href="/menu"
               className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.03] px-5 py-2.5 text-xs font-semibold tracking-wide text-white transition-all duration-200 hover:border-white/45 hover:bg-white/[0.08] sm:gap-2.5 sm:px-6 sm:py-3 sm:text-sm"
             >
               <UtensilsCrossed className="h-3.5 w-3.5 text-brand-green sm:h-4 sm:w-4" />

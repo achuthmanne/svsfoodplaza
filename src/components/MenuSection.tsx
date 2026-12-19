@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -56,13 +58,27 @@ function DietMark({ diet }: { diet: DietType }) {
   );
 }
 
-export function MenuSection() {
+export interface MenuSectionProps {
+  cart?: Record<string, number>;
+  onUpdateQty?: (id: string, delta: number) => void;
+  onClearCart?: () => void;
+}
+
+export function MenuSection({
+  cart: externalCart,
+  onUpdateQty: externalUpdateQty,
+  onClearCart: externalClearCart,
+}: MenuSectionProps = {}) {
   const [selectedCategory, setSelectedCategory] =
     useState<MenuCategory>("Biryanis");
   const [dietFilter, setDietFilter] = useState<DietFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [cart, setCart] = useState<Record<string, number>>({});
+  const [showAll, setShowAll] = useState(false);
+  const [internalCart, setInternalCart] = useState<Record<string, number>>({});
   const [reviewOpen, setReviewOpen] = useState(false);
+
+  const cart = externalCart ?? internalCart;
+  const clearCart = externalClearCart ?? (() => setInternalCart({}));
   const [orderMode, setOrderMode] = useState<OrderMode>("delivery");
   const [customerName, setCustomerName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -109,7 +125,11 @@ export function MenuSection() {
   }, []);
 
   const updateQty = (id: string, delta: number) => {
-    setCart((prev) => {
+    if (externalUpdateQty) {
+      externalUpdateQty(id, delta);
+      return;
+    }
+    setInternalCart((prev) => {
       const nextQty = (prev[id] ?? 0) + delta;
       if (nextQty <= 0) {
         const rest = { ...prev };
@@ -349,6 +369,7 @@ export function MenuSection() {
                   onClick={(e) => {
                     setSelectedCategory(category);
                     setSearchQuery("");
+                    setShowAll(false);
                     e.currentTarget.scrollIntoView({
                       behavior: "smooth",
                       inline: "center",
@@ -429,86 +450,118 @@ export function MenuSection() {
                 </p>
               </div>
             ) : (
-              <div className="mt-6 grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-                {filteredItems.map((item) => {
-                  const qty = cart[item.id] ?? 0;
+              <>
+                <div className="mt-6 grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+                  {(searchQuery.trim() || showAll
+                    ? filteredItems
+                    : filteredItems.slice(0, 6)
+                  ).map((item) => {
+                    const qty = cart[item.id] ?? 0;
 
-                  return (
-                    <div
-                      key={item.id}
-                      className="group flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] px-4 py-4 transition-colors duration-200 hover:border-white/20 hover:bg-white/[0.045]"
-                    >
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="flex items-center gap-2">
-                          <DietMark diet={item.diet} />
-                          {item.tag && (
-                            <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide ${
-                                item.tag === "Family Pack"
-                                  ? "bg-white/10 text-white/85"
-                                  : "bg-brand-green/15 text-brand-green"
-                              }`}
-                            >
-                              {item.tag}
+                    return (
+                      <div
+                        key={item.id}
+                        className="group flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.025] px-4 py-4 transition-colors duration-200 hover:border-white/20 hover:bg-white/[0.045]"
+                      >
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="flex items-center gap-2">
+                            <DietMark diet={item.diet} />
+                            {item.tag && (
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide ${
+                                  item.tag === "Family Pack"
+                                    ? "bg-white/10 text-white/85"
+                                    : "bg-brand-green/15 text-brand-green"
+                                }`}
+                              >
+                                {item.tag}
+                              </span>
+                            )}
+                          </div>
+
+                          <h4 className="truncate text-[15px] font-semibold text-white">
+                            {item.name}
+                          </h4>
+
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="text-sm font-bold text-white tabular-nums">
+                              {formatINR(item.price)}
                             </span>
-                          )}
+                            {(item.gstNote ?? "+ 5% GST") && (
+                              <span className="text-[11px] text-muted">
+                                {item.gstNote ?? "+ 5% GST"}
+                              </span>
+                            )}
+                          </div>
                         </div>
 
-                        <h4 className="truncate text-[15px] font-semibold text-white">
-                          {item.name}
-                        </h4>
-
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-sm font-bold text-white tabular-nums">
-                            {formatINR(item.price)}
-                          </span>
-                          {(item.gstNote ?? "+ 5% GST") && (
-                            <span className="text-[11px] text-muted">
-                              {item.gstNote ?? "+ 5% GST"}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Interactive Add / Quantity Stepper */}
-                      <div className="shrink-0">
-                        {qty === 0 ? (
-                          <button
-                            type="button"
-                            onClick={() => updateQty(item.id, 1)}
-                            className="inline-flex items-center gap-1 rounded-full border border-white/18 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:border-brand-red hover:bg-brand-red"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                            <span>Add</span>
-                          </button>
-                        ) : (
-                          <div className="inline-flex items-center gap-2 rounded-full bg-brand-red px-2 py-1 text-white">
-                            <button
-                              type="button"
-                              onClick={() => updateQty(item.id, -1)}
-                              aria-label={`Decrease ${item.name} quantity`}
-                              className="flex h-6 w-6 items-center justify-center rounded-full bg-black/20 transition-colors hover:bg-black/35"
-                            >
-                              <Minus className="h-3 w-3" />
-                            </button>
-                            <span className="min-w-[16px] text-center text-xs font-bold tabular-nums">
-                              {qty}
-                            </span>
+                        {/* Interactive Add / Quantity Stepper */}
+                        <div className="shrink-0">
+                          {qty === 0 ? (
                             <button
                               type="button"
                               onClick={() => updateQty(item.id, 1)}
-                              aria-label={`Increase ${item.name} quantity`}
-                              className="flex h-6 w-6 items-center justify-center rounded-full bg-black/20 transition-colors hover:bg-black/35"
+                              className="inline-flex items-center gap-1 rounded-full border border-white/18 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:border-brand-red hover:bg-brand-red"
                             >
-                              <Plus className="h-3 w-3" />
+                              <Plus className="h-3.5 w-3.5" />
+                              <span>Add</span>
                             </button>
-                          </div>
-                        )}
+                          ) : (
+                            <div className="inline-flex items-center gap-2 rounded-full bg-brand-red px-2 py-1 text-white">
+                              <button
+                                type="button"
+                                onClick={() => updateQty(item.id, -1)}
+                                aria-label={`Decrease ${item.name} quantity`}
+                                className="flex h-6 w-6 items-center justify-center rounded-full bg-black/20 transition-colors hover:bg-black/35"
+                              >
+                                <Minus className="h-3 w-3" />
+                              </button>
+                              <span className="min-w-[16px] text-center text-xs font-bold tabular-nums">
+                                {qty}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => updateQty(item.id, 1)}
+                                aria-label={`Increase ${item.name} quantity`}
+                                className="flex h-6 w-6 items-center justify-center rounded-full bg-black/20 transition-colors hover:bg-black/35"
+                              >
+                                <Plus className="h-3 w-3" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+
+                {/* Compact Home Footer Controls: Expand or Open Full Menu Book */}
+                <div className="font-subtitle mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  {filteredItems.length > 6 && !searchQuery.trim() ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowAll((prev) => !prev)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/18 bg-white/[0.03] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:border-white/35 hover:bg-white/[0.07] sm:w-auto sm:text-sm"
+                    >
+                      <span>
+                        {showAll
+                          ? "Show fewer items"
+                          : `Show all ${filteredItems.length} in ${selectedCategory}`}
+                      </span>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+
+                  <Link
+                    href="/menu"
+                    className="group inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/18 bg-white/[0.03] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/[0.08] sm:w-auto sm:text-sm"
+                  >
+                    <BookOpen className="h-4 w-4 text-brand-green transition-transform duration-200 group-hover:scale-110" />
+                    <span>Open Full Menu Book</span>
+                  </Link>
+                </div>
+              </>
             )}
           </motion.div>
         </AnimatePresence>
@@ -524,7 +577,7 @@ export function MenuSection() {
             transition={{ duration: 0.22 }}
             className="fixed right-3 bottom-3 left-3 z-40 mx-auto max-w-2xl sm:right-4 sm:bottom-5 sm:left-4"
           >
-            <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-white/15 bg-surface/95 px-3.5 py-3 shadow-2xl backdrop-blur-md sm:gap-4 sm:px-5 sm:py-3.5">
+            <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-white/15 bg-surface/95 px-3.5 py-3 backdrop-blur-md sm:gap-4 sm:px-5 sm:py-3.5">
               <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                 <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-green/15 text-brand-green sm:flex sm:h-10 sm:w-10">
                   <ShoppingBag className="h-4 w-4" />
@@ -549,7 +602,7 @@ export function MenuSection() {
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
-                  onClick={() => setCart({})}
+                  onClick={clearCart}
                   className="rounded-full px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-white sm:px-3"
                 >
                   Clear
@@ -698,7 +751,7 @@ export function MenuSection() {
                             }}
                             className={`rounded-full py-2 text-xs font-medium tracking-wide transition-all duration-200 ease-out ${
                               active
-                                ? "bg-brand-red text-white shadow-xs"
+                                ? "bg-brand-red text-white"
                                 : "bg-transparent text-muted hover:text-white"
                             }`}
                           >
