@@ -40,7 +40,7 @@ export function Navbar() {
             unoptimized
             className="h-13 w-auto object-contain sm:h-[clamp(4.5rem,9vh,5.75rem)]"
           />
-          <span className="absolute bottom-[5%] left-[35%] whitespace-nowrap font-sans text-[7.5px] font-extrabold uppercase tracking-[0.08em] leading-none text-white sm:text-[11px]">
+          <span className="absolute bottom-[4%] left-[43%] whitespace-nowrap font-sans text-[7.5px] font-extrabold uppercase tracking-[0.08em] leading-none text-white sm:text-[11px]">
             Sri Venkata Sai
           </span>
         </Link>
