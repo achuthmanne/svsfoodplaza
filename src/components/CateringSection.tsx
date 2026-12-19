@@ -8,9 +8,9 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 
-const CATERING_PHONE_DISPLAY = "+91 86867 86888";
-const CATERING_PHONE_HREF = "tel:+918686786888";
-const CATERING_WHATSAPP = "918686786888";
+const CATERING_PHONE_DISPLAY = "+91 98483 67235";
+const CATERING_PHONE_HREF = "tel:+919848367235";
+const CATERING_WHATSAPP = "919848367235";
 
 const CATERING_EVENTS = [
   "Wedding",

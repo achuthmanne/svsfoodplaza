@@ -134,7 +134,7 @@ export function ContactSection() {
               {/* Direct Desk Numbers */}
               <div className="divide-y divide-white/[0.07] rounded-2xl border border-white/[0.08] bg-white/[0.025] px-4 sm:px-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
-                  <span className="text-muted">Food, Dining &amp; Events</span>
+                  <span className="text-muted">Food Orders &amp; Dining</span>
                   <div className="flex items-center gap-3 font-semibold text-white tabular-nums">
                     <a
                       href="tel:+918686786888"
@@ -150,6 +150,16 @@ export function ContactSection() {
                       +91 87480 58748
                     </a>
                   </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 py-3 text-xs sm:text-sm">
+                  <span className="text-muted">Banquet &amp; Catering</span>
+                  <a
+                    href="tel:+919848367235"
+                    className="font-semibold text-white tabular-nums transition-colors hover:text-brand-green"
+                  >
+                    +91 98483 67235
+                  </a>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 py-3 text-xs sm:text-sm">

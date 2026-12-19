@@ -11,9 +11,9 @@ import {
   Users,
 } from "lucide-react";
 
-const BANQUET_PHONE_DISPLAY = "+91 86867 86888";
-const BANQUET_PHONE_HREF = "tel:+918686786888";
-const BANQUET_WHATSAPP = "918686786888";
+const BANQUET_PHONE_DISPLAY = "+91 98483 67235";
+const BANQUET_PHONE_HREF = "tel:+919848367235";
+const BANQUET_WHATSAPP = "919848367235";
 
 const EVENT_TYPES = [
   "Weddings",
