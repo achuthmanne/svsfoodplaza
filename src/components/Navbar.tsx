@@ -1,0 +1,149 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import { MapPin, ArrowUpRight, Menu, X } from "lucide-react";
+
+const MAPS_URL =
+  "https://www.google.com/maps/search/?api=1&query=SM+Pet+X+Road+Sher+Mohammad+Peta+Bypass+Near+Autonagar+NH-65+Jaggayyapeta+NTR+District+Andhra+Pradesh+521178";
+
+const NAV_LINKS = [
+  { label: "Home", href: "#top" },
+  { label: "Menu", href: "#menu" },
+  { label: "About Us", href: "#about" },
+  { label: "Gallery", href: "#gallery" },
+  { label: "Contact", href: "#contact" },
+];
+
+export function Navbar() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <header id="top" className="relative z-50 w-full bg-transparent">
+      {/* Row 1: Top Logo + Location */}
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-6 pt-3 pb-2.5 sm:px-10 sm:pt-4 sm:pb-3 md:flex-row md:items-center md:justify-between">
+        {/* Left: SVS Logo + White SRI VENKATA SAI */}
+        <Link
+          href="/"
+          className="relative inline-block w-fit shrink-0 focus:outline-none"
+          aria-label="Sri Venkata Sai Food Plaza Home"
+        >
+          <Image
+            src="/svs-logo.png"
+            alt="Sri Venkata Sai Food Plaza"
+            width={1024}
+            height={594}
+            priority
+            className="h-16 w-auto object-contain sm:h-[clamp(4.5rem,9vh,5.75rem)]"
+          />
+          <span className="absolute bottom-[5%] left-[39%] whitespace-nowrap font-sans text-[9px] font-extrabold uppercase tracking-[0.08em] leading-none text-white sm:text-[11px]">
+            Sri Venkata Sai
+          </span>
+        </Link>
+
+        {/* Right: 3-Line Balanced Location */}
+        <a
+          href={MAPS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Sri Venkata Sai Food Plaza location on Hyderabad-Vijayawada Highway"
+          className="group flex items-center gap-3.5 sm:h-[clamp(4.5rem,9vh,5.75rem)] focus:outline-none"
+        >
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/12 bg-surface text-brand-red transition-colors duration-200 group-hover:border-brand-red/45 sm:h-14 sm:w-14">
+            <MapPin className="h-5 w-5 sm:h-6 sm:w-6" />
+          </div>
+
+          <div className="flex flex-col justify-center gap-1 leading-snug">
+            <span className="text-sm font-bold tracking-tight text-white transition-colors duration-200 group-hover:text-brand-red sm:text-[15px]">
+              Hyderabad–Vijayawada Highway (NH-65)
+            </span>
+            <span className="text-xs font-medium text-white/85 sm:text-[13px]">
+              SM Pet X Road · Near Autonagar
+            </span>
+            <span className="text-[11px] text-muted sm:text-xs">
+              Jaggayyapeta, NTR Dist., AP 521178
+            </span>
+          </div>
+        </a>
+      </div>
+
+      {/* Row 2: Clean Flat Navigation Bar Below with Subtle Divider */}
+      <div className="mx-auto w-full max-w-[1440px] px-6 pb-2 sm:px-10">
+        <div className="flex items-center justify-between border-t border-white/[0.08] pt-3 pb-1">
+          {/* Desktop Navigation Links */}
+          <nav
+            className="hidden items-center gap-8 md:flex"
+            aria-label="Primary Navigation"
+          >
+            {NAV_LINKS.map((item, idx) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`relative py-1.5 text-base font-medium transition-colors duration-200 lg:text-[17px] ${
+                  idx === 0
+                    ? "text-white"
+                    : "text-muted hover:text-white"
+                } after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-0 after:bg-brand-red after:transition-all after:duration-200 hover:after:w-full`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* Mobile Hamburger Trigger */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/5 md:hidden"
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          >
+            {mobileOpen ? (
+              <X className="h-4 w-4 text-brand-red" />
+            ) : (
+              <Menu className="h-4 w-4 text-brand-red" />
+            )}
+            <span>Menu</span>
+          </button>
+
+          {/* Right CTA: Savorelle-style Pill Button in SVS Crimson Pink-Red */}
+          <Link
+            href="#order"
+            className="group inline-flex items-center gap-3 rounded-full bg-brand-red py-1.5 pr-1.5 pl-5 text-xs font-semibold tracking-wide text-white shadow-sm transition-all duration-200 hover:bg-brand-red-deep sm:text-sm"
+          >
+            <span>Order Now</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-canvas text-white transition-transform duration-200 group-hover:scale-105 group-hover:rotate-12 sm:h-8 sm:w-8">
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </Link>
+        </div>
+
+        {/* Mobile Dropdown Drawer */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.nav
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+              className="mt-2 flex flex-col divide-y divide-white/[0.06] rounded-2xl border border-white/[0.08] bg-surface/95 px-5 py-2 shadow-xl backdrop-blur-md md:hidden"
+              aria-label="Mobile Navigation"
+            >
+              {NAV_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="py-3 text-sm font-medium text-white/90 transition-colors hover:text-brand-red"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </div>
+    </header>
+  );
+}
