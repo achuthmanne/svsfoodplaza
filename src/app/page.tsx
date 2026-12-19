@@ -1,10 +1,11 @@
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { MenuSection } from "@/components/MenuSection";
+import { ReserveTableSection } from "@/components/ReserveTableSection";
 
 export default function Home() {
   return (
-    <div className="relative flex min-h-dvh flex-col text-ink">
+    <div className="relative flex min-h-dvh flex-col overflow-x-clip text-ink">
       {/* Fixed Full-Viewport Matte Painted-Wall Backdrop (Never Stretches or Blurs) */}
       <div
         aria-hidden="true"
@@ -17,9 +18,10 @@ export default function Home() {
         <Hero />
       </div>
 
-      {/* Second Section: Horizontal Menu Categories + Biryanis Order Now */}
+      {/* Main Sections */}
       <main>
         <MenuSection />
+        <ReserveTableSection />
       </main>
     </div>
   );

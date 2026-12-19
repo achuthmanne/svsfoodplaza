@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
+  Clock,
+  MessageCircle,
   Minus,
   Plus,
   Search,
@@ -15,12 +17,16 @@ import {
   MENU_CATEGORIES,
   MENU_ITEMS_BY_CATEGORY,
   formatINR,
+  formatINRWithPaise,
   type DietType,
   type MenuCategory,
   type MenuItem,
 } from "@/data/menu";
 
 type DietFilter = "all" | "veg" | "non-veg";
+type OrderMode = "delivery" | "pickup";
+
+const WHATSAPP_PRIMARY = "918686786888";
 
 function DietMark({ diet }: { diet: DietType }) {
   const borderClass =
@@ -57,6 +63,12 @@ export function MenuSection() {
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [orderMode, setOrderMode] = useState<OrderMode>("delivery");
+  const [customerName, setCustomerName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [orderNotes, setOrderNotes] = useState("");
+  const [formError, setFormError] = useState("");
 
   const railRef = useRef<HTMLDivElement>(null);
 
@@ -112,36 +124,143 @@ export function MenuSection() {
     const entries: Array<{ item: MenuItem; qty: number }> = [];
     let count = 0;
     let subtotal = 0;
+    let taxableSubtotal = 0;
 
     Object.entries(cart).forEach(([id, qty]) => {
       const item = allKnownItemsMap.get(id);
       if (item && qty > 0) {
         entries.push({ item, qty });
         count += qty;
-        subtotal += item.price * qty;
+        const lineTotal = item.price * qty;
+        subtotal += lineTotal;
+        if ((item.gstNote ?? "+ 5% GST") !== "") {
+          taxableSubtotal += lineTotal;
+        }
       }
     });
 
-    const gst = Math.round(subtotal * 0.05);
-    return { entries, count, subtotal, gst, total: subtotal + gst };
+    const gst = Math.round(taxableSubtotal * 0.05 * 100) / 100;
+    const total = Math.round((subtotal + gst) * 100) / 100;
+    return { entries, count, subtotal, gst, total };
   }, [cart, allKnownItemsMap]);
+
+  const validateAndBuildWhatsAppMessage = () => {
+    if (!customerName.trim()) {
+      setFormError("Please enter your name.");
+      return null;
+    }
+    if (!phoneNumber.trim()) {
+      setFormError("Please enter your phone number.");
+      return null;
+    }
+    if (orderMode === "delivery" && !deliveryAddress.trim()) {
+      setFormError("Please enter your delivery address.");
+      return null;
+    }
+
+    setFormError("");
+    const orderTime = new Date().toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+
+    const lines: string[] = [
+      "*NEW ORDER — Sri Venkata Sai Food Plaza*",
+      "────────────────────────",
+      `*Order Type:* ${orderMode === "delivery" ? "Home Delivery" : "Pickup"}`,
+      `*Order Time:* ${orderTime}`,
+      "",
+      "*Customer Details:*",
+      `• *Name:* ${customerName.trim()}`,
+      `• *Phone:* ${phoneNumber.trim()}`,
+    ];
+
+    if (orderMode === "delivery") {
+      lines.push(`• *Delivery Address:* ${deliveryAddress.trim()}`);
+    }
+    lines.push(
+      `• *Notes:* ${orderNotes.trim() ? orderNotes.trim() : "None"}`
+    );
+
+    lines.push(
+      "",
+      "*Ordered Items:*",
+      ...cartSummary.entries.map(({ item, qty }, idx) => {
+        const hasGst = (item.gstNote ?? "+ 5% GST") !== "";
+        return `${idx + 1}. ${item.name} × ${qty} = ${formatINR(item.price * qty)}${hasGst ? " (+ 5% GST)" : ""}`;
+      }),
+      "",
+      "*Bill Summary:*",
+      `• Subtotal: ${formatINRWithPaise(cartSummary.subtotal)}`,
+      `• GST (5%): ${formatINRWithPaise(cartSummary.gst)}`,
+      `• *Total Payable: ${formatINRWithPaise(cartSummary.total)}*`
+    );
+
+    if (orderMode === "delivery") {
+      lines.push(
+        "_(Delivery charges applied separately & confirmed on call)_"
+      );
+    }
+
+    lines.push("────────────────────────");
+    return encodeURIComponent(lines.join("\n"));
+  };
+
+  const openWhatsApp = (phoneDigits: string) => {
+    const encoded = validateAndBuildWhatsAppMessage();
+    if (!encoded) return;
+    window.open(
+      `https://wa.me/${phoneDigits}?text=${encoded}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  const handleSendWhatsApp = (e: React.FormEvent) => {
+    e.preventDefault();
+    openWhatsApp(WHATSAPP_PRIMARY);
+  };
 
   return (
     <section
-      id="menu"
-      className="relative border-t border-white/[0.07] py-14 sm:py-20"
+      id="order"
+      className="relative border-t border-white/[0.07] py-12 sm:py-20"
     >
-      <div id="order" className="mx-auto w-full max-w-[1440px] px-6 sm:px-10">
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-10">
         {/* Section Header + Search & Diet Filter */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2.5">
             <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[44px]">
-              Explore Our <span className="text-brand-red">Menu.</span>
+              Order <span className="text-brand-red">Now.</span>
             </h2>
             <p className="font-subtitle max-w-xl text-sm text-white/70 sm:text-[15px]">
               Freshly cooked to order — browse categories below and add your
               favorites to build your order.
             </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 text-xs text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-brand-green" />
+                <span>
+                  Home Delivery:{" "}
+                  <strong className="font-semibold text-white/90">
+                    12 PM – 10 PM
+                  </strong>
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-brand-red" />
+                <span>
+                  Pickup &amp; Dine-In:{" "}
+                  <strong className="font-semibold text-white/90">
+                    6 AM – 11 PM
+                  </strong>
+                </span>
+              </span>
+            </div>
           </div>
 
           {/* Search & Dietary Filters */}
@@ -154,11 +273,11 @@ export function MenuSection() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={`Search ${selectedCategory}...`}
                 aria-label={`Search ${selectedCategory}`}
-                className="w-full rounded-full border border-white/12 bg-white/[0.03] py-2.5 pr-4 pl-10 text-xs text-white placeholder:text-muted focus:border-brand-red/60 focus:outline-none sm:text-sm"
+                className="w-full rounded-full border border-white/12 bg-white/[0.03] py-2.5 pr-4 pl-10 text-base text-white placeholder:text-muted focus:border-brand-red/60 focus:outline-none sm:text-sm"
               />
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] p-1">
+            <div className="grid w-full grid-cols-3 gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1 sm:inline-flex sm:w-auto sm:gap-1.5">
               {(
                 [
                   { id: "all", label: "All" },
@@ -172,7 +291,7 @@ export function MenuSection() {
                     key={filter.id}
                     type="button"
                     onClick={() => setDietFilter(filter.id)}
-                    className={`relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
+                    className={`relative inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors duration-200 sm:py-1.5 ${
                       active
                         ? "text-white"
                         : "text-muted hover:text-white"
@@ -181,11 +300,11 @@ export function MenuSection() {
                     {active && (
                       <motion.span
                         layoutId="diet-filter-pill"
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                         className="absolute inset-0 rounded-full bg-white/14"
                       />
                     )}
-                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <span className="relative z-10 inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
                       {filter.id === "veg" && (
                         <span className="h-1.5 w-1.5 rounded-full bg-brand-green" />
                       )}
@@ -403,42 +522,42 @@ export function MenuSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.22 }}
-            className="fixed right-4 bottom-5 left-4 z-40 mx-auto max-w-2xl"
+            className="fixed right-3 bottom-3 left-3 z-40 mx-auto max-w-2xl sm:right-4 sm:bottom-5 sm:left-4"
           >
-            <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/15 bg-surface/95 px-5 py-3.5 shadow-2xl backdrop-blur-md">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-green/15 text-brand-green">
+            <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-white/15 bg-surface/95 px-3.5 py-3 shadow-2xl backdrop-blur-md sm:gap-4 sm:px-5 sm:py-3.5">
+              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-green/15 text-brand-green sm:flex sm:h-10 sm:w-10">
                   <ShoppingBag className="h-4 w-4" />
                 </div>
-                <div className="leading-tight">
-                  <div className="text-xs font-semibold text-white sm:text-sm">
+                <div className="min-w-0 leading-tight">
+                  <div className="truncate text-xs font-semibold text-white sm:text-sm">
                     {cartSummary.count}{" "}
                     {cartSummary.count === 1 ? "item" : "items"} ·{" "}
                     <span className="tabular-nums">
                       {formatINR(cartSummary.subtotal)}
                     </span>{" "}
-                    <span className="text-[11px] font-normal text-muted">
+                    <span className="text-[10px] font-normal text-muted sm:text-[11px]">
                       (+ 5% GST)
                     </span>
                   </div>
                   <div className="text-[11px] text-muted tabular-nums">
-                    Estimated Total: {formatINR(cartSummary.total)}
+                    Estimated Total: {formatINRWithPaise(cartSummary.total)}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => setCart({})}
-                  className="rounded-full px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:text-white"
+                  className="rounded-full px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-white sm:px-3"
                 >
                   Clear
                 </button>
                 <button
                   type="button"
                   onClick={() => setReviewOpen(true)}
-                  className="rounded-full bg-brand-red px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-red-deep sm:text-sm"
+                  className="rounded-full bg-brand-red px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-red-deep sm:px-4 sm:text-sm"
                 >
                   Review Order
                 </button>
@@ -455,7 +574,7 @@ export function MenuSection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
             onClick={() => setReviewOpen(false)}
           >
             <motion.div
@@ -464,67 +583,199 @@ export function MenuSection() {
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-3xl border border-white/12 bg-surface p-6 text-white"
+              className="no-scrollbar max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-white/12 bg-surface p-4 text-white sm:p-6"
             >
               <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-                <div>
-                  <h3 className="font-display text-2xl font-bold">
-                    Your <span className="text-brand-red">Order</span>
-                  </h3>
-                  <p className="text-xs text-muted">
-                    Sri Venkata Sai Food Plaza · NH-65
-                  </p>
-                </div>
+                <h3 className="font-display text-2xl font-bold">
+                  Your <span className="text-brand-red">Order</span>
+                </h3>
                 <button
                   type="button"
                   onClick={() => setReviewOpen(false)}
                   aria-label="Close order summary"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/12 text-muted hover:text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-white/12 text-muted transition-colors hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="mt-4 max-h-64 space-y-3 overflow-y-auto pr-1">
-                {cartSummary.entries.map(({ item, qty }) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-3 text-sm"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <DietMark diet={item.diet} />
-                      <span className="truncate font-medium text-white">
-                        {item.name}
-                      </span>
-                      <span className="text-xs text-muted">×{qty}</span>
-                    </div>
-                    <span className="shrink-0 font-semibold tabular-nums">
-                      {formatINR(item.price * qty)}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              {cartSummary.entries.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted">
+                  Your order is empty. Add items from the menu to continue.
+                </p>
+              ) : (
+                <form
+                  onSubmit={handleSendWhatsApp}
+                  className="font-subtitle mt-4 space-y-5"
+                >
+                  {/* Line Items with Inline Stepper */}
+                  <div className="no-scrollbar max-h-48 space-y-3 overflow-y-auto">
+                    {cartSummary.entries.map(({ item, qty }) => {
+                      const hasGst = (item.gstNote ?? "+ 5% GST") !== "";
+                      return (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <DietMark diet={item.diet} />
+                              <span className="truncate text-sm font-medium text-white">
+                                {item.name}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 pl-6 text-[11px] text-muted tabular-nums">
+                              {formatINR(item.price)} each
+                              {hasGst ? " + GST" : ""}
+                            </p>
+                          </div>
 
-              <div className="mt-5 space-y-2 border-t border-white/[0.08] pt-4 text-xs text-muted">
-                <div className="flex justify-between">
-                  <span>Subtotal</span>
-                  <span className="tabular-nums text-white">
-                    {formatINR(cartSummary.subtotal)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>GST (5%)</span>
-                  <span className="tabular-nums text-white">
-                    {formatINR(cartSummary.gst)}
-                  </span>
-                </div>
-                <div className="flex justify-between border-t border-white/[0.08] pt-2 text-sm font-bold text-white">
-                  <span>Total Payable</span>
-                  <span className="tabular-nums text-brand-green">
-                    {formatINR(cartSummary.total)}
-                  </span>
-                </div>
-              </div>
+                          <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-1.5 py-1 text-white">
+                            <button
+                              type="button"
+                              onClick={() => updateQty(item.id, -1)}
+                              aria-label={`Decrease ${item.name} quantity`}
+                              className="flex h-5 w-5 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-brand-red"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="min-w-[16px] text-center text-xs font-bold tabular-nums">
+                              {qty}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateQty(item.id, 1)}
+                              aria-label={`Increase ${item.name} quantity`}
+                              className="flex h-5 w-5 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-brand-red"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Subtotal / GST / Total */}
+                  <div className="space-y-1.5 border-t border-white/[0.08] pt-3.5 text-xs text-muted">
+                    <div className="flex justify-between">
+                      <span>Subtotal</span>
+                      <span className="tabular-nums text-white">
+                        {formatINRWithPaise(cartSummary.subtotal)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>GST (5%)</span>
+                      <span className="tabular-nums text-white">
+                        {formatINRWithPaise(cartSummary.gst)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between border-t border-white/[0.08] pt-2 text-sm font-bold text-white">
+                      <span>Total</span>
+                      <span className="tabular-nums text-brand-green">
+                        {formatINRWithPaise(cartSummary.total)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Order Mode Toggle: Home Delivery | Pickup */}
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-1.5 rounded-full border border-white/10 bg-white/[0.03] p-1">
+                      {(
+                        [
+                          { id: "delivery", label: "Home delivery" },
+                          { id: "pickup", label: "Pickup" },
+                        ] as const
+                      ).map((mode) => {
+                        const active = orderMode === mode.id;
+                        return (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            onClick={() => {
+                              setOrderMode(mode.id);
+                              setFormError("");
+                            }}
+                            className={`rounded-full py-2 text-xs font-medium tracking-wide transition-all duration-200 ease-out ${
+                              active
+                                ? "bg-brand-red text-white shadow-xs"
+                                : "bg-transparent text-muted hover:text-white"
+                            }`}
+                          >
+                            {mode.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <p className="text-center text-[11px] text-muted">
+                      {orderMode === "delivery"
+                        ? "Home delivery: 12 PM to 10 PM"
+                        : "Pickup: 6 AM to 11 PM"}
+                    </p>
+                  </div>
+
+                  {/* Customer Details */}
+                  <div className="space-y-2.5">
+                    <input
+                      type="text"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      placeholder="Your name"
+                      aria-label="Your name"
+                      className="w-full rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-base text-white placeholder:text-muted focus:border-brand-red/60 focus:outline-none sm:text-sm"
+                    />
+                    <input
+                      type="tel"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      placeholder="Phone number"
+                      aria-label="Phone number"
+                      className="w-full rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-base text-white placeholder:text-muted focus:border-brand-red/60 focus:outline-none sm:text-sm"
+                    />
+                    {orderMode === "delivery" && (
+                      <textarea
+                        rows={2}
+                        value={deliveryAddress}
+                        onChange={(e) => setDeliveryAddress(e.target.value)}
+                        placeholder="Delivery address"
+                        aria-label="Delivery address"
+                        className="w-full resize-none rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-base text-white placeholder:text-muted focus:border-brand-red/60 focus:outline-none sm:text-sm"
+                      />
+                    )}
+                    <input
+                      type="text"
+                      value={orderNotes}
+                      onChange={(e) => setOrderNotes(e.target.value)}
+                      placeholder="Notes (optional) — e.g., less spicy, extra raita"
+                      aria-label="Notes (optional)"
+                      className="w-full rounded-xl border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-base text-white placeholder:text-muted focus:border-brand-red/60 focus:outline-none sm:text-sm"
+                    />
+                  </div>
+
+                  {orderMode === "delivery" && (
+                    <p className="rounded-xl border border-white/[0.08] bg-white/[0.025] px-3.5 py-2.5 text-[11px] leading-relaxed text-muted">
+                      <span className="font-semibold text-white/85">Note:</span>{" "}
+                      Delivery charges will be applied separately and confirmed
+                      by our team when we call to confirm your order.
+                    </p>
+                  )}
+
+                  {formError && (
+                    <p className="text-xs font-medium text-brand-red">
+                      {formError}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-green py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>Send order on WhatsApp</span>
+                  </button>
+                </form>
+              )}
             </motion.div>
           </motion.div>
         )}

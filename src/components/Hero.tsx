@@ -189,11 +189,11 @@ export function Hero() {
 
   return (
     <section className="relative flex flex-1 items-center overflow-hidden py-4 sm:py-6 lg:py-4">
-      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-8 px-6 sm:px-10 lg:grid-cols-12 lg:gap-8">
+      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-7 px-4 sm:gap-8 sm:px-10 lg:grid-cols-12 lg:gap-8">
         {/* Left Column: Fixed Powerful Top Line + Typing Animated Line + Smooth Subtitle & CTAs */}
-        <div className="space-y-6 lg:col-span-7">
-          <div className="space-y-5">
-            <h1 className="font-display text-[clamp(2.1rem,4.1vw,3.8rem)] font-bold leading-[1.18] tracking-tight text-white">
+        <div className="space-y-5 sm:space-y-6 lg:col-span-7">
+          <div className="space-y-4 sm:space-y-5">
+            <h1 className="font-display text-[clamp(1.9rem,4.1vw,3.8rem)] font-bold leading-[1.18] tracking-tight text-white">
               <span className="block">{FIXED_HEADLINE_TOP}</span>
               <span className="block min-h-[1.18em] text-brand-red">
                 <span>{typedText || "\u200B"}</span>
@@ -228,12 +228,12 @@ export function Hero() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-4 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-1 sm:gap-4">
             <Link
               href={activeSlide.ctaHref}
-              className="group inline-flex items-center gap-3.5 rounded-full bg-brand-red py-2 pr-2 pl-6 text-sm font-semibold tracking-wide text-white shadow-sm transition-colors duration-300 hover:bg-brand-red-deep"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-brand-red py-1.5 pr-1.5 pl-5 text-xs font-semibold tracking-wide text-white shadow-sm transition-colors duration-300 hover:bg-brand-red-deep sm:gap-3.5 sm:py-2 sm:pr-2 sm:pl-6 sm:text-sm"
             >
-              <span className="grid min-w-[106px] text-left">
+              <span className="grid min-w-[92px] text-left sm:min-w-[106px]">
                 <AnimatePresence initial={false}>
                   <motion.span
                     key={activeSlide.ctaLabel}
@@ -247,16 +247,16 @@ export function Hero() {
                   </motion.span>
                 </AnimatePresence>
               </span>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas text-white transition-transform duration-200 group-hover:scale-105 group-hover:rotate-12">
-                <ArrowUpRight className="h-4 w-4" />
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-canvas text-white transition-transform duration-200 group-hover:scale-105 group-hover:rotate-12 sm:h-8 sm:w-8">
+                <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </span>
             </Link>
 
             <Link
-              href="#menu"
-              className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/[0.03] px-6 py-3 text-sm font-semibold tracking-wide text-white transition-all duration-200 hover:border-white/45 hover:bg-white/[0.08]"
+              href="#order"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.03] px-5 py-2.5 text-xs font-semibold tracking-wide text-white transition-all duration-200 hover:border-white/45 hover:bg-white/[0.08] sm:gap-2.5 sm:px-6 sm:py-3 sm:text-sm"
             >
-              <UtensilsCrossed className="h-4 w-4 text-brand-green" />
+              <UtensilsCrossed className="h-3.5 w-3.5 text-brand-green sm:h-4 sm:w-4" />
               <span>View Menu</span>
             </Link>
           </div>
@@ -273,7 +273,7 @@ export function Hero() {
             </defs>
           </svg>
 
-          <div className="relative w-full max-w-[min(360px,45vh)] lg:max-w-[min(470px,55vh)]">
+          <div className="relative w-full max-w-[min(320px,42vh)] sm:max-w-[min(380px,46vh)] lg:max-w-[min(470px,55vh)]">
             {/* Main Photo Clipped Naturally to Hand-Torn Paper Silhouette (No Elevation) */}
             <div
               className="relative aspect-[400/420] w-full overflow-hidden"

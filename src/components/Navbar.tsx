@@ -11,9 +11,9 @@ const MAPS_URL =
 
 const NAV_LINKS = [
   { label: "Home", href: "#top" },
-  { label: "Menu", href: "#menu" },
+  { label: "Menu", href: "#order" },
+  { label: "Reserve Table", href: "#reserve" },
   { label: "About Us", href: "#about" },
-  { label: "Gallery", href: "#gallery" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -22,8 +22,8 @@ export function Navbar() {
 
   return (
     <header id="top" className="relative z-50 w-full bg-transparent">
-      {/* Row 1: Top Logo + Location */}
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-6 pt-3 pb-2.5 sm:px-10 sm:pt-4 sm:pb-3 md:flex-row md:items-center md:justify-between">
+      {/* Row 1: Top Logo + Location (Single Balanced Row on Mobile & Desktop) */}
+      <div className="mx-auto flex w-full max-w-[1440px] flex-row items-center justify-between gap-3 px-4 pt-3 pb-2.5 sm:gap-6 sm:px-10 sm:pt-4 sm:pb-3">
         {/* Left: SVS Logo + White SRI VENKATA SAI */}
         <Link
           href="/"
@@ -36,9 +36,9 @@ export function Navbar() {
             width={1024}
             height={594}
             priority
-            className="h-16 w-auto object-contain sm:h-[clamp(4.5rem,9vh,5.75rem)]"
+            className="h-13 w-auto object-contain sm:h-[clamp(4.5rem,9vh,5.75rem)]"
           />
-          <span className="absolute bottom-[5%] left-[39%] whitespace-nowrap font-sans text-[9px] font-extrabold uppercase tracking-[0.08em] leading-none text-white sm:text-[11px]">
+          <span className="absolute bottom-[5%] left-[39%] whitespace-nowrap font-sans text-[7.5px] font-extrabold uppercase tracking-[0.08em] leading-none text-white sm:text-[11px]">
             Sri Venkata Sai
           </span>
         </Link>
@@ -49,20 +49,23 @@ export function Navbar() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Sri Venkata Sai Food Plaza location on Hyderabad-Vijayawada Highway"
-          className="group flex items-center gap-3.5 sm:h-[clamp(4.5rem,9vh,5.75rem)] focus:outline-none"
+          className="group flex min-w-0 items-center gap-2 sm:h-[clamp(4.5rem,9vh,5.75rem)] sm:gap-3.5 focus:outline-none"
         >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/12 bg-surface text-brand-red transition-colors duration-200 group-hover:border-brand-red/45 sm:h-14 sm:w-14">
-            <MapPin className="h-5 w-5 sm:h-6 sm:w-6" />
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/12 bg-surface text-brand-red transition-colors duration-200 group-hover:border-brand-red/45 sm:h-14 sm:w-14">
+            <MapPin className="h-3.5 w-3.5 sm:h-6 sm:w-6" />
           </div>
 
-          <div className="flex flex-col justify-center gap-1 leading-snug">
-            <span className="text-sm font-bold tracking-tight text-white transition-colors duration-200 group-hover:text-brand-red sm:text-[15px]">
-              Hyderabad–Vijayawada Highway (NH-65)
+          <div className="flex min-w-0 flex-col justify-center gap-0.5 leading-tight sm:gap-1 sm:leading-snug">
+            <span className="truncate text-[11px] font-bold tracking-tight text-white transition-colors duration-200 group-hover:text-brand-red sm:text-[15px]">
+              <span className="sm:hidden">NH-65 · Hyd–Vij Highway</span>
+              <span className="hidden sm:inline">
+                Hyderabad–Vijayawada Highway (NH-65)
+              </span>
             </span>
-            <span className="text-xs font-medium text-white/85 sm:text-[13px]">
+            <span className="truncate text-[10px] font-medium text-white/85 sm:text-[13px]">
               SM Pet X Road · Near Autonagar
             </span>
-            <span className="text-[11px] text-muted sm:text-xs">
+            <span className="truncate text-[9.5px] text-muted sm:text-xs">
               Jaggayyapeta, NTR Dist., AP 521178
             </span>
           </div>
@@ -70,7 +73,7 @@ export function Navbar() {
       </div>
 
       {/* Row 2: Clean Flat Navigation Bar Below with Subtle Divider */}
-      <div className="mx-auto w-full max-w-[1440px] px-6 pb-2 sm:px-10">
+      <div className="mx-auto w-full max-w-[1440px] px-4 pb-2 sm:px-10">
         <div className="flex items-center justify-between border-t border-white/[0.08] pt-3 pb-1">
           {/* Desktop Navigation Links */}
           <nav
@@ -96,13 +99,13 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/5 md:hidden"
+            className="inline-flex items-center gap-2 rounded-lg py-1.5 pr-2 text-sm font-semibold text-white transition-colors hover:text-brand-red md:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
           >
             {mobileOpen ? (
-              <X className="h-4 w-4 text-brand-red" />
+              <X className="h-4.5 w-4.5 text-brand-red" />
             ) : (
-              <Menu className="h-4 w-4 text-brand-red" />
+              <Menu className="h-4.5 w-4.5 text-brand-red" />
             )}
             <span>Menu</span>
           </button>
