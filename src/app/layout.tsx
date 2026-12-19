@@ -43,6 +43,11 @@ export const metadata: Metadata = {
   title: "SVS — Sri Venkata Sai Food Plaza",
   description:
     "Sri Venkata Sai Food Plaza — SM Pet X Road, NH-65 Highway, Jaggayyapeta.",
+  icons: {
+    icon: "/svs-logo.png",
+    shortcut: "/svs-logo.png",
+    apple: "/svs-logo.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -650,7 +650,7 @@ export function MenuBook() {
                       value={guests}
                       onChange={(e) => setGuests(e.target.value)}
                       aria-label="Guests"
-                      className="rounded-xl border border-white/12 bg-[#1c1c20] px-3 py-2.5 text-sm text-white focus:outline-none"
+                      className="rounded-xl border border-white/12 bg-[#1c1c20] px-3 py-2.5 text-base text-white focus:outline-none sm:text-sm"
                     >
                       {["1", "2", "3", "4", "5", "6", "7", "8", "9", "10+"].map(
                         (g) => (
@@ -664,7 +664,7 @@ export function MenuBook() {
                       value={area}
                       onChange={(e) => setArea(e.target.value)}
                       aria-label="Dining Area"
-                      className="rounded-xl border border-white/12 bg-[#1c1c20] px-3 py-2.5 text-sm text-white focus:outline-none"
+                      className="rounded-xl border border-white/12 bg-[#1c1c20] px-3 py-2.5 text-base text-white focus:outline-none sm:text-sm"
                     >
                       <option value="AC Family">AC Family</option>
                       <option value="Main Dining">Main Dining</option>
@@ -675,14 +675,14 @@ export function MenuBook() {
                       value={date}
                       onChange={(e) => setDate(e.target.value)}
                       aria-label="Date"
-                      className="rounded-xl border border-white/12 bg-white/[0.03] px-3 py-2 text-sm text-white scheme-dark focus:outline-none"
+                      className="rounded-xl border border-white/12 bg-white/[0.03] px-3 py-2 text-base text-white scheme-dark focus:outline-none sm:text-sm"
                     />
                     <input
                       type="time"
                       value={arrivalTime}
                       onChange={(e) => setArrivalTime(e.target.value)}
                       aria-label="Arrival time"
-                      className="rounded-xl border border-white/12 bg-white/[0.03] px-3 py-2 text-sm text-white scheme-dark focus:outline-none"
+                      className="rounded-xl border border-white/12 bg-white/[0.03] px-3 py-2 text-base text-white scheme-dark focus:outline-none sm:text-sm"
                     />
                   </div>
                 )}
